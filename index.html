@@ -58,7 +58,7 @@
   /* ---------- Constellation dive (pinned hero) ---------- */
   .dive-wrap{position:relative}
   html.anim .dive-wrap{height:260vh}
-  .dive-sticky{position:relative;height:100vh;height:100dvh;overflow:hidden;background:var(--bg)}
+  .dive-sticky{position:relative;height:100vh;height:100dvh;height:100svh;overflow:hidden;background:var(--bg)}
   html.anim .dive-sticky{position:sticky;top:0}
   .dive-fallback{position:absolute;inset:0;background:
     radial-gradient(620px 340px at 78% 22%, var(--accent-soft), transparent 65%),
@@ -67,7 +67,7 @@
   .dive-vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%, transparent 55%, color-mix(in srgb, var(--bg) 55%, transparent) 100%)}
 
   /* Cluster labels, positioned by the dive script */
-  .cluster-label{position:absolute;left:0;top:0;transform:translate(-50%,-50%);text-align:center;pointer-events:none;opacity:0;will-change:transform,opacity;max-width:min(78vw,420px)}
+  .cluster-label{position:absolute;left:0;top:0;transform:translate(-50%,-50%);text-align:center;pointer-events:none;opacity:0;will-change:transform,opacity;max-width:min(78vw,420px);overflow-wrap:break-word;word-break:normal}
   .cluster-label .cl-kicker{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 6px}
   .cluster-label .cl-title{font-family:var(--serif);font-size:clamp(28px,4.6vw,46px);line-height:1.02;font-weight:600;letter-spacing:-.01em;margin:0}
   .cluster-label .cl-sub{color:var(--muted);font-size:15px;margin:8px 0 0}
@@ -205,19 +205,56 @@
     section{padding:44px 0}
     .featured{padding:24px}
     .trial-tag{display:none}
+    /* Longer dive on tablet / large phone: ~1.85x the desktop track so
+       each cluster gets real dwell time at thumb-scroll speed */
+    html.anim .dive-wrap{height:480vh;height:480svh}
+    .dive-sticky{height:100vh;height:100dvh;height:100svh}
+    .cluster-label{max-width:min(86vw,400px);padding:16px 18px;border-radius:16px;background:radial-gradient(120% 120% at 50% 50%, color-mix(in srgb, var(--bg) 92%, transparent) 55%, transparent 100%)}
+    .factcard{min-width:0;width:100%}
+    img,svg,canvas{max-width:100%}
   }
   @media (max-width:640px){
+    html,body{overflow-x:clip}
     .nav{padding:8px 16px;height:auto;min-height:60px;flex-wrap:wrap;row-gap:2px}
-    .links{order:3;width:100%;justify-content:space-between;flex-wrap:nowrap}
+    .links{order:3;width:100%;justify-content:space-between;flex-wrap:wrap}
     .links a{padding:9px 5px;font-size:12.5px;white-space:nowrap}
     .brand{font-size:12px}
-    .hero-copy{padding:132px 18px 96px}
+    /* Longest track on phones: 2x the desktop 260vh, plus svh sizing so
+       the mobile URL bar showing/hiding never clips the pinned hero */
+    html.anim .dive-wrap{height:520vh;height:520svh}
+    .dive-sticky{height:100vh;height:100dvh;height:100svh;max-height:100svh}
+    .hero-copy{padding:130px 18px 104px}
+    .hero-copy h1{margin:14px 0 6px}
+    .hero-copy .lede{margin-top:10px}
+    .hero-copy .cta{margin-top:20px}
+    .hero-copy .hero-facts{margin-top:18px}
+    h1{font-size:clamp(40px,11.5vw,52px)}
+    .lede{font-size:16.5px;line-height:1.55}
+    .cta{gap:10px}
+    .cta .btn{flex:1 1 auto;justify-content:center;text-align:center}
+    .hero-facts{gap:6px}
     .stats{grid-template-columns:1fr}
     .wrap{padding:0 18px}
-    .dive-hud{padding-left:18px;padding-right:18px}
+    section{overflow-wrap:break-word}
+    .card,.panel,.featured{padding:20px}
+    .featured h3{font-size:28px}
+    .card h3,.job h3{overflow-wrap:break-word}
+    .fact{flex-wrap:wrap;gap:4px}
+    .fact b{text-align:left}
+    /* Cluster labels: always centred, fully inside the viewport, wrapped
+       text, clear of the fixed nav above and the HUD below */
+    .cluster-label{max-width:calc(100vw - 36px);width:calc(100vw - 36px);padding:18px 16px 16px;border-radius:18px;background:radial-gradient(130% 130% at 50% 50%, color-mix(in srgb, var(--bg) 94%, transparent) 58%, color-mix(in srgb, var(--bg) 72%, transparent) 78%, transparent 100%)}
+    .cluster-label .cl-kicker{font-size:10.5px;letter-spacing:.13em;line-height:1.5}
+    .cluster-label .cl-title{font-size:clamp(25px,7.6vw,32px);line-height:1.08;overflow-wrap:break-word}
+    .cluster-label .cl-sub{font-size:14px;line-height:1.55;margin-top:8px;overflow-wrap:break-word}
+    .dive-hud{padding:14px 18px calc(14px + env(safe-area-inset-bottom));align-items:center;background:linear-gradient(to top, color-mix(in srgb, var(--bg) 88%, transparent), transparent);z-index:5}
     .hud-track{display:none}
+    .hud-left{font-size:10.5px;max-width:52vw;line-height:1.45}
+    .hud-left b{font-size:12px;line-height:1.35;overflow-wrap:break-word}
+    .hud-skip{flex-shrink:0}
     .scroll-cue{display:none}
-    .release-copy{inset:auto 18px 110px}
+    .release-copy{inset:auto 18px calc(104px + env(safe-area-inset-bottom));max-width:calc(100vw - 36px)}
+    .release-copy p{font-size:clamp(22px,6.4vw,28px)}
   }
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
@@ -579,6 +616,31 @@
     if (total <= 0) return 0;
     return Math.min(1, Math.max(0, -rect.top / total));
   }
+  function isMobileView(){ return window.innerWidth <= 860; }
+  /* Mobile-only dwell warp: the camera lingers near each cluster's focus
+     point (progress ~0.114 / 0.309 / 0.504 / 0.699) and moves a little
+     faster between clusters, so labels hold still long enough to read at
+     natural thumb-scroll speed. Desktop returns the raw progress. */
+  var DWELL = [
+    [0, 0], [0.044, 0.089], [0.184, 0.139], [0.239, 0.284], [0.379, 0.334],
+    [0.434, 0.479], [0.574, 0.529], [0.629, 0.674], [0.769, 0.724],
+    [0.86, 0.86], [1, 1]
+  ];
+  function warpProgress(p){
+    if (!isMobileView()) return p;
+    if (p <= 0) return 0;
+    if (p >= 1) return 1;
+    for (var i = 1; i < DWELL.length; i++){
+      if (p <= DWELL[i][0]){
+        var x0 = DWELL[i - 1][0], y0 = DWELL[i - 1][1];
+        var x1 = DWELL[i][0], y1 = DWELL[i][1];
+        var t = (p - x0) / (x1 - x0);
+        t = t * t * (3 - 2 * t);
+        return y0 + (y1 - y0) * t;
+      }
+    }
+    return p;
+  }
   function project(x, y, z, camZ, camX, camY){
     var dz = z - camZ;
     if (dz > -60) return null;
@@ -586,7 +648,7 @@
     return { x: W / 2 + (x - camX) * sc, y: H / 2 + (y - camY) * sc, sc: sc };
   }
   function draw(){
-    var p = progress;
+    var p = warpProgress(progress);
     var camZ = CAM_START + (CAM_END - CAM_START) * p;
     var camX = mx * 46, camY = my * 30;
     ctx.clearRect(0, 0, W, H);
@@ -642,8 +704,19 @@
       if (centre && gate > 0 && focusDist < 430 && ci === focusIdx && centre.sc > 0.55 && centre.sc < 2.6){
         var fadeIn = (1 - Math.min(1, focusDist / 430)) * gate;
         var lx = centre.x, ly = centre.y - Math.max(90, 150 * centre.sc);
-        if (lx < 130) lx = 130; if (lx > W - 130) lx = W - 130;
-        if (ly < 110) ly = 110; if (ly > H - 170) ly = H - 170;
+        if (W <= 700){
+          // Phones: centre the label and clamp its whole box inside the
+          // viewport — below the wrapped nav, above the HUD / skip control —
+          // so no title or description line is ever cut at the edges.
+          lx = W / 2;
+          var halfH = (el.offsetHeight / 2) || 90;
+          var minY = 128 + halfH, maxY = H - 100 - halfH;
+          if (maxY < minY) ly = H / 2;
+          else { if (ly < minY) ly = minY; if (ly > maxY) ly = maxY; }
+        } else {
+          if (lx < 130) lx = 130; if (lx > W - 130) lx = W - 130;
+          if (ly < 110) ly = 110; if (ly > H - 170) ly = H - 170;
+        }
         el.style.transform = 'translate(' + lx + 'px,' + ly + 'px) translate(-50%,-50%) scale(' + (0.92 + 0.08 * fadeIn) + ')';
         el.style.opacity = (fadeIn * fadeIn).toFixed(3);
       } else {
@@ -664,14 +737,23 @@
     // Tesseract-lite release: the starfield gently clips away at the very end
     var clip = p < 0.94 ? 0 : Math.min(1, (p - 0.94) / 0.06) * 4.5;
     sticky.style.clipPath = clip > 0 ? 'inset(0 0 ' + clip + '% 0 round 0 0 28px 28px)' : '';
-    hudFill.style.width = (p * 100).toFixed(1) + '%';
+    hudFill.style.width = (progress * 100).toFixed(1) + '%';
     var hudText = p < 0.06 ? 'Approach — embedding space'
       : (focusIdx >= 0 && focusDist < 520 ? CLUSTERS[focusIdx].hud
       : (p > 0.93 ? 'Release — the plain version below' : 'In transit — between clusters'));
     if (hudCluster.textContent !== hudText) hudCluster.textContent = hudText;
   }
   function loop(){
-    progress = computeProgress();
+    var targetP = computeProgress();
+    if (isMobileView() && !reduced){
+      // Soften the scrub on touch devices: ease toward the real scroll
+      // position instead of snapping, so a fast thumb flick does not
+      // blast past a cluster label.
+      var dp = targetP - progress;
+      progress = Math.abs(dp) < 0.0004 ? targetP : progress + dp * 0.14;
+    } else {
+      progress = targetP;
+    }
     mx += (targetMX - mx) * 0.06; my += (targetMY - my) * 0.06;
     draw();
     rafId = requestAnimationFrame(loop);
