@@ -199,15 +199,107 @@
   .fact span{color:var(--muted)}.fact b{font-weight:600;text-align:right}
   .small{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:32px;padding-top:20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 
+  /* ---------- Whole-page constellation: starfield, journey, reveals ---------- */
+  #skyCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+  main{position:relative;z-index:1}
+  .dive-wrap{z-index:1}
+  section,footer{background:color-mix(in srgb, var(--bg) 87%, transparent)}
+  .card,.panel{background:color-mix(in srgb, var(--card) 93%, transparent)}
+  .page-progress{position:fixed;top:0;left:0;right:0;height:2px;z-index:70;pointer-events:none}
+  .page-progress i{display:block;height:100%;width:0;background:var(--accent)}
+  .journey{position:fixed;left:22px;top:50%;transform:translateY(-50%);height:330px;z-index:40;display:none;flex-direction:column;justify-content:space-between}
+  @media (min-width:1400px){ .journey{display:flex} }
+  @media (max-height:620px){ .journey{display:none} }
+  .journey-line{position:absolute;left:6px;top:8px;bottom:8px;width:2px;background:var(--line);border-radius:2px;overflow:hidden}
+  .journey-fill{width:100%;height:0;background:var(--accent)}
+  .journey a{position:relative;z-index:1;display:flex;align-items:center;gap:10px;text-decoration:none;min-height:32px}
+  .j-dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--star-dim);background:var(--bg);flex-shrink:0;transition:background .3s,border-color .3s,box-shadow .3s}
+  .journey a.active .j-dot{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 5px var(--accent-soft)}
+  .j-label{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);background:color-mix(in srgb, var(--bg) 88%, transparent);padding:3px 7px;border-radius:6px;opacity:0;transform:translateX(-4px);transition:opacity .25s,transform .25s,color .25s}
+  .journey a.active .j-label,.journey a:hover .j-label,.journey a:focus-visible .j-label{opacity:1;transform:none;color:var(--ink)}
+
+  /* Section cluster motif — dims by default, lights when the section is reached */
+  .node-motif{display:block;width:58px;height:40px;margin:0 0 14px;color:var(--star-dim);transition:color .6s ease}
+  .node-motif polyline{opacity:.55}
+  .node-motif circle{fill:var(--star-dim);transition:fill .6s ease}
+  .node-motif.mini{width:42px;height:29px;margin-bottom:10px}
+  main section:nth-of-type(2n) .sec-head .node-motif{transform:scaleX(-1)}
+  section.lit .node-motif,footer.lit .node-motif{color:var(--accent)}
+  section.lit .node-motif circle,footer.lit .node-motif circle{fill:var(--star)}
+  section.lit .node-motif .nm-core,footer.lit .node-motif .nm-core{fill:var(--accent);filter:drop-shadow(0 0 5px var(--accent))}
+
+  /* Scroll-driven staggered reveals (hidden state only exists under html.anim,
+     which JS adds — no-JS and reduced-motion keep everything visible) */
+  html.anim .rv{opacity:0;transform:translateY(24px);transition:opacity .65s ease,transform .65s cubic-bezier(.22,.8,.3,1)}
+  html.anim .rv.in{opacity:1;transform:none}
+  .timeline{position:relative}
+  .tl-fill{position:absolute;left:-1px;top:0;width:2px;height:0;background:var(--accent);border-radius:2px;pointer-events:none}
+  .job::before{transition:background .5s ease,box-shadow .5s ease}
+  .job.in::before{background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+
+  /* ---------- Section dives: every section below the hero is a pinned
+     constellation dive (classes added by JS only — no-JS and reduced-motion
+     keep the plain flow above untouched) ---------- */
+  section.dive-mode,footer.dive-mode{padding:0;border-bottom:0;background:transparent}
+  .dive-mode .wrap{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;padding-top:calc(var(--nav-h) + 16px);padding-bottom:66px;overflow:hidden}
+  .dive-mode .sec-head{flex:0 0 auto;margin-bottom:8px;will-change:transform,opacity}
+  .dive-mode .node-motif{margin-bottom:8px}
+  .dive-mode .dissolved{display:none!important}
+  .stage-box{position:relative;flex:1 1 auto;min-height:0}
+  .stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:4px 2px;opacity:0;visibility:hidden;pointer-events:none;will-change:transform,opacity,filter}
+  .stage-inner{width:100%;margin:auto;max-height:100%;overflow-y:auto;overscroll-behavior:auto;scrollbar-width:thin}
+  .stage-panel{background:color-mix(in srgb, var(--bg) 93%, transparent);border:1px solid var(--line);border-radius:18px;padding:26px 28px}
+  .stage-panel .stats{margin-left:auto;margin-right:auto}
+  .dive-mode .job{background:color-mix(in srgb, var(--card) 96%, transparent);border:1px solid var(--line);border-radius:16px;padding:24px 26px}
+  .dive-mode .job::before{display:none}
+  .dive-mode .card,.dive-mode .featured,.dive-mode .panel{background:color-mix(in srgb, var(--card) 96%, transparent)}
+  .dive-mode .featured{background:var(--ink)}
+  /* Staged-in children inside a dwell (skills rows, research list items) */
+  .dive-mode .stag{opacity:.16;transform:translateY(12px);transition:opacity .5s ease,transform .5s cubic-bezier(.22,.8,.3,1)}
+  .dive-mode .stag.on{opacity:1;transform:none}
+  /* Per-dive HUD: current cluster + progress + skip */
+  .dive-hud{position:absolute;left:24px;right:24px;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;align-items:flex-end;justify-content:space-between;gap:14px;pointer-events:none;z-index:6}
+  .dh-left{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);min-width:0}
+  .dh-left b{display:block;color:var(--ink);font-size:12.5px;letter-spacing:.04em;margin-top:3px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:48vw;text-transform:none}
+  .dh-bar{display:block;width:150px;height:2px;background:var(--line);border-radius:2px;overflow:hidden;margin-top:8px}
+  .dh-fill{display:block;height:100%;width:0;background:var(--accent)}
+  .dh-skip{pointer-events:auto;font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:var(--muted);border:1px solid var(--line);background:color-mix(in srgb, var(--card) 88%, transparent);padding:10px 14px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center;flex-shrink:0}
+  .dh-skip:hover{color:var(--ink)}
+  .dive-mode .small{flex:0 0 auto;margin-top:10px;padding-top:12px}
+  @media (max-width:640px){
+    .dive-mode .wrap{padding-top:118px;padding-bottom:60px}
+    .dive-mode .sec-head{margin-bottom:4px}
+    .dive-mode .sec-note{font-size:14px}
+    .stage-panel{padding:20px 18px}
+    .dive-mode .job{padding:20px 18px}
+    .dive-hud{left:18px;right:18px}
+    .dh-bar{display:none}
+    /* Stage names wrap to two lines instead of being ellipsis-clipped —
+       long labels (job titles) were getting cut on phones */
+    .dh-left{max-width:62vw}
+    .dh-left b{max-width:62vw;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}
+    /* Flex AI flagship: tighter padding and a 2-column fact grid keep the
+       whole card inside the stage box on phones instead of running past it */
+    .dive-mode .featured{padding:22px 20px;gap:20px}
+    .dive-mode .featured h3{font-size:26px}
+    .dive-mode .featured-side{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;padding:16px}
+    .dive-mode .featured-side div{padding:10px 0}
+    .dive-mode .featured-side div:last-child{grid-column:1 / -1}
+    .dive-mode .stats{grid-template-columns:repeat(3,1fr);gap:8px}
+    .dive-mode .stat{padding:12px 10px}
+    .dive-mode .stat b{font-size:22px}
+    .dive-mode .stat span{font-size:11.5px}
+  }
+
   @media (max-width:860px){
     .featured,.grid,.split{grid-template-columns:1fr}
     .skill-row{grid-template-columns:1fr;gap:6px}
     section{padding:44px 0}
     .featured{padding:24px}
     .trial-tag{display:none}
-    /* Longer dive on tablet / large phone: ~1.85x the desktop track so
-       each cluster gets real dwell time at thumb-scroll speed */
-    html.anim .dive-wrap{height:480vh;height:480svh}
+    /* Longer dive on tablet / large phone: more scroll track per
+       cluster so each one gets real dwell time at thumb-scroll speed */
+    html.anim .dive-wrap{height:620vh;height:620svh}
     .dive-sticky{height:100vh;height:100dvh;height:100svh}
     .cluster-label{max-width:min(86vw,400px);padding:16px 18px;border-radius:16px;background:radial-gradient(120% 120% at 50% 50%, color-mix(in srgb, var(--bg) 92%, transparent) 55%, transparent 100%)}
     .factcard{min-width:0;width:100%}
@@ -219,9 +311,9 @@
     .links{order:3;width:100%;justify-content:space-between;flex-wrap:wrap}
     .links a{padding:9px 5px;font-size:12.5px;white-space:nowrap}
     .brand{font-size:12px}
-    /* Longest track on phones: 2x the desktop 260vh, plus svh sizing so
+    /* Longest track on phones: ~2.7x the desktop 260vh, plus svh sizing so
        the mobile URL bar showing/hiding never clips the pinned hero */
-    html.anim .dive-wrap{height:520vh;height:520svh}
+    html.anim .dive-wrap{height:700vh;height:700svh}
     .dive-sticky{height:100vh;height:100dvh;height:100svh;max-height:100svh}
     .hero-copy{padding:130px 18px 104px}
     .hero-copy h1{margin:14px 0 6px}
@@ -264,6 +356,18 @@
 </head>
 <body>
 <a class="skip" href="#projects">Skip to projects</a>
+
+<canvas id="skyCanvas" aria-hidden="true"></canvas>
+<div class="page-progress" aria-hidden="true"><i id="pageProgressFill"></i></div>
+<nav class="journey" aria-label="Section journey">
+  <div class="journey-line" aria-hidden="true"><div class="journey-fill" id="journeyFill"></div></div>
+  <a href="#about"><span class="j-dot"></span><span class="j-label">About</span></a>
+  <a href="#experience"><span class="j-dot"></span><span class="j-label">Experience</span></a>
+  <a href="#projects"><span class="j-dot"></span><span class="j-label">Projects</span></a>
+  <a href="#skills"><span class="j-dot"></span><span class="j-label">Skills</span></a>
+  <a href="#research"><span class="j-dot"></span><span class="j-label">Research</span></a>
+  <a href="#contact"><span class="j-dot"></span><span class="j-label">Contact</span></a>
+</nav>
 
 <header>
   <div class="nav">
@@ -332,7 +436,7 @@
 <main>
   <!-- ABOUT -->
   <section id="about"><div class="wrap reveal">
-    <div class="sec-head"><p class="sec-kicker">01 · About</p><h2>About</h2><p class="sec-note">Production AI by day, research foundations by design — rebuilding the theory underneath the systems I ship.</p></div>
+    <div class="sec-head"><svg class="node-motif" viewBox="0 0 58 40" aria-hidden="true" focusable="false"><polyline points="5,30 21,13 36,22 52,7" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="5" cy="30" r="2.6"/><circle cx="21" cy="13" r="3.6" class="nm-core"/><circle cx="36" cy="22" r="2.4"/><circle cx="52" cy="7" r="2.9"/></svg><p class="sec-kicker">01 · About</p><h2>About</h2><p class="sec-note">Production AI by day, research foundations by design — rebuilding the theory underneath the systems I ship.</p></div>
     <div class="about-grid">
       <p>I joined Accenture on <strong>23 October 2024</strong> and work as a contingent engineer at <strong>Meta Reality Labs in Hyderabad</strong>. My day-to-day is Flex AI — retrieval, grounding, and LLM behaviour in a real product surface, where a wrong answer isn't a benchmark miss, it's a broken user experience.</p>
       <p>Before Meta, I interned at <strong>FaceIntel Technologies</strong> in computer vision and face recognition. That mix — CV, then production LLM systems — is why I care as much about <strong>evaluation and reliability</strong> as about model capability.</p>
@@ -347,8 +451,9 @@
 
   <!-- EXPERIENCE -->
   <section id="experience"><div class="wrap reveal">
-    <div class="sec-head"><p class="sec-kicker">02 · Experience</p><h2>Experience</h2><p class="sec-note">Roles in reverse order. Details on confidential work are intentionally high-level.</p></div>
+    <div class="sec-head"><svg class="node-motif" viewBox="0 0 58 40" aria-hidden="true" focusable="false"><polyline points="5,10 20,25 35,14 52,31" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="5" cy="10" r="2.6"/><circle cx="20" cy="25" r="3.6" class="nm-core"/><circle cx="35" cy="14" r="2.4"/><circle cx="52" cy="31" r="2.9"/></svg><p class="sec-kicker">02 · Experience</p><h2>Experience</h2><p class="sec-note">Roles in reverse order. Details on confidential work are intentionally high-level.</p></div>
     <div class="timeline">
+      <div class="tl-fill" id="tlFill" aria-hidden="true"></div>
       <article class="job">
         <div class="job-meta">Oct 2024 — Present · Hyderabad</div>
         <h3>Advanced Application Engineering Analyst</h3>
@@ -382,7 +487,7 @@
 
   <!-- PROJECTS -->
   <section id="projects"><div class="wrap reveal">
-    <div class="sec-head"><p class="sec-kicker">03 · Selected work</p><h2>Selected work</h2><p class="sec-note">One flagship product role, plus independent builds you can inspect on GitHub. Open a deep dive for the engineering detail.</p></div>
+    <div class="sec-head"><svg class="node-motif" viewBox="0 0 58 40" aria-hidden="true" focusable="false"><polyline points="5,27 19,9 34,19 52,11" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="5" cy="27" r="2.6"/><circle cx="19" cy="9" r="3.6" class="nm-core"/><circle cx="34" cy="19" r="2.4"/><circle cx="52" cy="11" r="2.9"/></svg><p class="sec-kicker">03 · Selected work</p><h2>Selected work</h2><p class="sec-note">One flagship product role, plus independent builds you can inspect on GitHub. Open a deep dive for the engineering detail.</p></div>
 
     <article class="featured">
       <div>
@@ -459,7 +564,7 @@
 
   <!-- SKILLS -->
   <section id="skills"><div class="wrap reveal">
-    <div class="sec-head"><p class="sec-kicker">04 · Skills</p><h2>Skills</h2><p class="sec-note">Grouped by how I actually use them — not a keyword wall.</p></div>
+    <div class="sec-head"><svg class="node-motif" viewBox="0 0 58 40" aria-hidden="true" focusable="false"><polyline points="5,13 22,29 38,11 52,23" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="5" cy="13" r="2.6"/><circle cx="22" cy="29" r="3.6" class="nm-core"/><circle cx="38" cy="11" r="2.4"/><circle cx="52" cy="23" r="2.9"/></svg><p class="sec-kicker">04 · Skills</p><h2>Skills</h2><p class="sec-note">Grouped by how I actually use them — not a keyword wall.</p></div>
     <div class="skill-rows">
       <div class="skill-row"><h3>AI / LLM Systems</h3><p><b>RAG architecture,</b> retrieval &amp; grounding, <b>LLM evaluation,</b> faithfulness, prompt &amp; context engineering, function calling, model routing, embeddings &amp; vector search (pgvector)</p></div>
       <div class="skill-row"><h3>ML &amp; Research</h3><p>Probability &amp; statistics, linear algebra, <b>IR / NLP theory,</b> experimental design, computer vision, scikit-learn</p></div>
@@ -471,9 +576,10 @@
 
   <!-- RESEARCH & JAPAN -->
   <section id="research"><div class="wrap reveal">
-    <div class="sec-head"><p class="sec-kicker">05 · Research &amp; Japan</p><h2>Research &amp; Japan</h2><p class="sec-note">Where this is heading — stated plainly, because it's the plan, not a tagline.</p></div>
+    <div class="sec-head"><svg class="node-motif" viewBox="0 0 58 40" aria-hidden="true" focusable="false"><polyline points="5,31 20,15 36,25 52,9" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="5" cy="31" r="2.6"/><circle cx="20" cy="15" r="3.6" class="nm-core"/><circle cx="36" cy="25" r="2.4"/><circle cx="52" cy="9" r="2.9"/></svg><p class="sec-kicker">05 · Research &amp; Japan</p><h2>Research &amp; Japan</h2><p class="sec-note">Where this is heading — stated plainly, because it's the plan, not a tagline.</p></div>
     <div class="split">
       <article class="panel">
+        <svg class="node-motif mini" viewBox="0 0 58 40" aria-hidden="true" focusable="false"><polyline points="5,20 20,32 36,12 52,24" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="5" cy="20" r="2.6"/><circle cx="20" cy="32" r="3.6" class="nm-core"/><circle cx="36" cy="12" r="2.4"/><circle cx="52" cy="24" r="2.9"/></svg>
         <h3>Research interests</h3>
         <p>I'm building toward research-driven AI engineering, starting from the reliability problems I see in production RAG:</p>
         <ul>
@@ -485,6 +591,7 @@
         </ul>
       </article>
       <article class="panel">
+        <svg class="node-motif mini" viewBox="0 0 58 40" aria-hidden="true" focusable="false"><polyline points="5,24 20,10 36,28 52,16" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="5" cy="24" r="2.6"/><circle cx="20" cy="10" r="3.6" class="nm-core"/><circle cx="36" cy="28" r="2.4"/><circle cx="52" cy="16" r="2.9"/></svg>
         <h3>The Japan path</h3>
         <p>A long-term move to Japan in research-driven AI engineering. I'm preparing on all three axes at once — technical depth, language, and direct exposure to Japanese employers.</p>
         <ul>
@@ -500,6 +607,7 @@
   <footer id="contact"><div class="wrap reveal">
     <div class="footer-grid">
       <div>
+        <svg class="node-motif" viewBox="0 0 58 40" aria-hidden="true" focusable="false"><polyline points="5,11 21,27 37,13 52,29" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="5" cy="11" r="2.6"/><circle cx="21" cy="27" r="3.6" class="nm-core"/><circle cx="37" cy="13" r="2.4"/><circle cx="52" cy="29" r="2.9"/></svg>
         <p class="sec-kicker">06 · Contact</p>
         <h2>Let's talk.</h2>
         <p>Open to conversations about RAG systems, LLM reliability, research directions, and opportunities in Japan. The fastest way to see my work is GitHub; the fastest way to reach me is through there or LinkedIn.</p>
@@ -750,7 +858,7 @@
       // position instead of snapping, so a fast thumb flick does not
       // blast past a cluster label.
       var dp = targetP - progress;
-      progress = Math.abs(dp) < 0.0004 ? targetP : progress + dp * 0.14;
+      progress = Math.abs(dp) < 0.0004 ? targetP : progress + dp * 0.10;
     } else {
       progress = targetP;
     }
@@ -817,6 +925,394 @@
       navLinks.forEach(function(a){ a.classList.toggle('active', a.getAttribute('href') === '#' + cur); });
     });
   }, { passive: true });
+})();
+</script>
+<script>
+(function(){
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var anim = document.documentElement.classList.contains('anim');
+
+  /* ---------- Staggered scroll reveals ---------- */
+  var rvEls = Array.prototype.slice.call(document.querySelectorAll(
+    '.sec-head, .about-grid p, .stats, .job, .featured, .card, .skill-row, .panel, .footer-grid > div, .footer-grid > aside'));
+  rvEls.forEach(function(el, i){
+    el.classList.add('rv');
+    var idx = 0;
+    for (var j = 0; j < i; j++){ if (rvEls[j].parentNode === el.parentNode) idx++; }
+    el.style.transitionDelay = Math.min(idx, 6) * 70 + 'ms';
+  });
+  if ('IntersectionObserver' in window && anim && !reduced){
+    var rvIO = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('in'); rvIO.unobserve(e.target); } });
+    }, { threshold: 0.1, rootMargin: '0px 0px -6% 0px' });
+    rvEls.forEach(function(el){ rvIO.observe(el); });
+    // Safety net: nothing stays hidden if the observer misses a pass
+    setTimeout(function(){ rvEls.forEach(function(el){ el.classList.add('in'); }); }, 3000);
+  } else {
+    rvEls.forEach(function(el){ el.classList.add('in'); });
+  }
+
+  /* ---------- Journey progress, lit clusters, timeline path ---------- */
+  var pageFill = document.getElementById('pageProgressFill');
+  var jFill = document.getElementById('journeyFill');
+  var tlFill = document.getElementById('tlFill');
+  var timeline = document.querySelector('.timeline');
+  var railLinks = Array.prototype.slice.call(document.querySelectorAll('.journey a'));
+  var secEls = ['about','experience','projects','skills','research','contact']
+    .map(function(id){ return document.getElementById(id); }).filter(Boolean);
+  var ticking = false;
+  function onScroll(){
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(function(){
+      ticking = false;
+      var y = window.scrollY || window.pageYOffset || 0, vh = window.innerHeight;
+      var docH = document.documentElement.scrollHeight - vh;
+      var p = docH > 0 ? Math.min(1, Math.max(0, y / docH)) : 0;
+      if (pageFill) pageFill.style.width = (p * 100).toFixed(1) + '%';
+      if (jFill) jFill.style.height = (p * 100).toFixed(1) + '%';
+      var cur = '';
+      secEls.forEach(function(s){
+        if (s.offsetTop <= y + vh * 0.45) cur = s.id;
+        if (s.offsetTop <= y + vh * 0.72) s.classList.add('lit');
+      });
+      railLinks.forEach(function(a){ a.classList.toggle('active', a.getAttribute('href') === '#' + cur); });
+      if (timeline && tlFill){
+        var r = timeline.getBoundingClientRect();
+        var h = Math.min(r.height, Math.max(0, vh * 0.62 - r.top));
+        tlFill.style.height = h.toFixed(0) + 'px';
+      }
+    });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+  onScroll();
+})();
+</script>
+<script>
+(function(){
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var anim = document.documentElement.classList.contains('anim');
+  // Reduced-motion / no-animation: sections stay in plain flow, fully visible.
+  if (reduced || !anim) return;
+
+  function clamp(v, a, b){ return Math.min(b, Math.max(a, v)); }
+  function smooth(t){ t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
+  function rng(seed){ var s = seed; return function(){ s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+  function arr(nl){ return Array.prototype.slice.call(nl); }
+
+  /* Extra scroll length per stage. Touch viewports get a much longer
+     track than desktop — the Dec 2 lesson, pushed further: eased scrub
+     plus a long, fully-resolved dwell per stage so nothing has to be
+     read mid-zoom at thumb-scroll speed. */
+  function segPx(){
+    var w = window.innerWidth;
+    return (w <= 640 ? 4.4 : w <= 860 ? 3.6 : 1.6) * window.innerHeight;
+  }
+
+  var SECTION_DEFS = [
+    { id:'about',      name:'About' },
+    { id:'experience', name:'Experience' },
+    { id:'projects',   name:'Projects' },
+    { id:'skills',     name:'Skills' },
+    { id:'research',   name:'Research & Japan' },
+    { id:'contact',    name:'Contact' }
+  ];
+  var MOTIFS = [
+    [[-.9,.6],[-.35,-.5],[.25,.1],[.9,-.6]],
+    [[-.9,-.5],[-.3,.45],[.3,-.2],[.9,.6]],
+    [[-.9,.4],[-.35,-.6],[.2,.05],[.9,-.3]],
+    [[-.9,-.3],[-.25,.6],[.3,-.5],[.9,.1]],
+    [[-.9,.6],[-.3,-.4],[.25,.2],[.9,-.5]],
+    [[-.9,-.4],[-.3,.5],[.3,-.2],[.9,.55]]
+  ];
+
+  function buildGroups(id, el){
+    if (id === 'about'){
+      var grid = el.querySelector('.about-grid');
+      var ps = arr(grid.querySelectorAll(':scope > p'));
+      var stats = grid.querySelector('.stats');
+      return { groups: [
+        { label:'Profile', nodes:[ps[0], ps[1]], cls:'about-grid stage-panel', w:740 },
+        { label:'At a glance', nodes:[ps[2], stats], cls:'about-grid stage-panel', w:740 }
+      ], dissolve:[grid] };
+    }
+    if (id === 'experience'){
+      var tl = el.querySelector('.timeline');
+      var jobs = arr(tl.querySelectorAll('.job'));
+      return { groups: jobs.map(function(j){
+        return { label: j.querySelector('h3').textContent, nodes:[j], cls:'', w:780 };
+      }), dissolve:[tl] };
+    }
+    if (id === 'projects'){
+      var feat = el.querySelector('.featured');
+      var gridEl = el.querySelector('.grid');
+      var cards = arr(gridEl.querySelectorAll('.card'));
+      var labels = ['Flex AI — flagship','EEG Motor Imagery BCI','Ryu 2.0','SmartChatAppSocket','Hemingway-Style LLM'];
+      var groups = [{ label: labels[0], nodes:[feat], cls:'', w:1080 }];
+      cards.forEach(function(c, i){ groups.push({ label: labels[i + 1], nodes:[c], cls:'', w:700 }); });
+      return { groups: groups, dissolve:[gridEl] };
+    }
+    if (id === 'skills'){
+      var rows = el.querySelector('.skill-rows');
+      return { groups: [
+        { label:'Capabilities', nodes:[rows], cls:'stage-panel', w:900, stagger: arr(rows.children) }
+      ], dissolve:[] };
+    }
+    if (id === 'research'){
+      var split = el.querySelector('.split');
+      var panels = arr(split.querySelectorAll('.panel'));
+      return { groups: panels.map(function(p){
+        return { label: p.querySelector('h3').textContent, nodes:[p], cls:'', w:700,
+                 stagger: arr(p.querySelectorAll('li')) };
+      }), dissolve:[split] };
+    }
+    // contact (footer)
+    var fg = el.querySelector('.footer-grid');
+    return { groups: [ { label:'Contact', nodes:[fg], cls:'stage-panel', w:1080 } ], dissolve:[] };
+  }
+
+  var dives = [];
+  var diveById = {};
+  SECTION_DEFS.forEach(function(def, di){
+    var el = document.getElementById(def.id);
+    if (!el) return;
+    var wrap = el.querySelector('.wrap');
+    if (!wrap) return;
+    var built = buildGroups(def.id, el);
+    if (!built.groups.length) return;
+    el.classList.add('dive-mode');
+
+    // The old .rv reveal system must not fight the stage transforms.
+    arr(el.querySelectorAll('.rv')).forEach(function(n){
+      n.classList.remove('rv'); n.classList.add('in'); n.style.transitionDelay = '0ms';
+    });
+    built.dissolve.forEach(function(n){ if (n) n.classList.add('dissolved'); });
+
+    var head = el.querySelector('.sec-head');
+    var stageBox = document.createElement('div');
+    stageBox.className = 'stage-box';
+    if (head && head.nextSibling) wrap.insertBefore(stageBox, head.nextSibling);
+    else if (head) wrap.appendChild(stageBox);
+    else wrap.insertBefore(stageBox, wrap.firstChild);
+
+    var stages = built.groups.map(function(g){
+      var st = document.createElement('div');
+      st.className = 'stage';
+      st.setAttribute('aria-hidden', 'true');
+      var inner = document.createElement('div');
+      inner.className = 'stage-inner' + (g.cls ? ' ' + g.cls : '');
+      inner.style.maxWidth = (g.w || 760) + 'px';
+      g.nodes.forEach(function(n){ if (n) inner.appendChild(n); });
+      if (g.stagger) g.stagger.forEach(function(c){ c.classList.add('stag'); });
+      st.appendChild(inner);
+      stageBox.appendChild(st);
+      return { el: st, inner: inner, label: g.label, stagger: g.stagger || null };
+    });
+
+    // Per-dive HUD: cluster readout, progress, skip to the next dive.
+    var hud = document.createElement('div');
+    hud.className = 'dive-hud';
+    var nextDef = SECTION_DEFS[di + 1];
+    hud.innerHTML = '<div class="dh-left">' + def.name + ' — constellation dive<b class="dh-stage"></b><span class="dh-bar"><span class="dh-fill"></span></span></div>';
+    var skip = document.createElement('a');
+    skip.className = 'dh-skip';
+    if (nextDef){ skip.href = '#' + nextDef.id; skip.textContent = 'Skip section ↓'; }
+    else { skip.href = '#top'; skip.textContent = 'Back to top ↑'; }
+    hud.appendChild(skip);
+    wrap.appendChild(hud);
+
+    var dive = { id: def.id, name: def.name, el: el, wrap: wrap, head: head,
+                 stages: stages, hudStage: hud.querySelector('.dh-stage'),
+                 hudFill: hud.querySelector('.dh-fill'), motif: MOTIFS[di], sf: -1, lastLabel: '' };
+    dives.push(dive);
+    diveById[def.id] = dive;
+  });
+  if (!dives.length) return;
+
+  function layout(){
+    var seg = segPx();
+    dives.forEach(function(d){ d.el.style.height = (window.innerHeight + seg * d.stages.length) + 'px'; });
+  }
+  layout();
+
+  /* ---------- Anchors land on the resolved (dwell) state ---------- */
+  function resolvedY(d){
+    var rect = d.el.getBoundingClientRect();
+    return (window.scrollY || window.pageYOffset || 0) + rect.top + segPx() * 0.5;
+  }
+  document.addEventListener('click', function(e){
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a) return;
+    var d = diveById[a.getAttribute('href').slice(1)];
+    if (!d) return;
+    e.preventDefault();
+    window.scrollTo({ top: resolvedY(d), behavior: 'smooth' });
+    try { if (window.history && history.replaceState) history.replaceState(null, '', '#' + d.id); } catch (err) { /* sandboxed frame: hash update is cosmetic */ }
+  });
+  if (window.location.hash){
+    var startDive = diveById[window.location.hash.slice(1)];
+    if (startDive) requestAnimationFrame(function(){ window.scrollTo(0, resolvedY(startDive)); });
+  }
+
+  /* ---------- One canvas, one starfield world for every dive ---------- */
+  var sky = document.getElementById('skyCanvas');
+  var sctx = sky.getContext('2d');
+  var rand = rng(987654321);
+  var skyStars = [];
+  var starTotal = window.innerWidth < 700 ? 80 : 150;
+  for (var i = 0; i < starTotal; i++){
+    skyStars.push({ x: rand(), y: rand(), d: 0.25 + rand() * 0.75, r: 0.5 + rand() * 1.4 });
+  }
+  var SW = 0, SH = 0, sStar = '#3A372E', sDim = '#A39E8D', coreCol = '#C2410C', threadCol = 'rgba(22,21,18,.20)';
+  function skyPalette(){
+    var cs = getComputedStyle(document.documentElement);
+    sStar = cs.getPropertyValue('--star').trim() || sStar;
+    sDim = cs.getPropertyValue('--star-dim').trim() || sDim;
+    coreCol = cs.getPropertyValue('--accent').trim() || coreCol;
+    threadCol = cs.getPropertyValue('--thread').trim() || threadCol;
+  }
+  function skyResize(){
+    var dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 700 ? 1.25 : 1.5);
+    SW = window.innerWidth; SH = window.innerHeight;
+    sky.width = Math.round(SW * dpr); sky.height = Math.round(SH * dpr);
+    sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  skyPalette(); skyResize();
+
+  var mainEl = document.querySelector('main');
+  function drawWorld(){
+    sctx.clearRect(0, 0, SW, SH);
+    var sy = window.scrollY || window.pageYOffset || 0;
+    for (var i = 0; i < skyStars.length; i++){
+      var st = skyStars[i];
+      var y = ((st.y * SH - sy * st.d * 0.22) % SH + SH) % SH;
+      sctx.globalAlpha = 0.10 + st.d * 0.30;
+      sctx.fillStyle = st.r > 1.5 ? sStar : sDim;
+      sctx.beginPath(); sctx.arc(st.x * SW, y, st.r, 0, 6.2832); sctx.fill();
+    }
+    // Section clusters: the camera focal point rides each section's sticky
+    // stage; the cluster grows (zoom) as the dive's first stage resolves,
+    // and consecutive visible clusters are threaded together — one journey.
+    var focals = [];
+    dives.forEach(function(d){
+      var r = d.wrap.getBoundingClientRect();
+      var vis = clamp((Math.min(r.bottom, SH) - Math.max(r.top, 0)) / SH, 0, 1);
+      if (vis <= 0) return;
+      var zoom = smooth(clamp(d.sf / 0.3, 0, 1));
+      var fx = SW >= 900 ? r.right - 96 : SW - 52;
+      var fy = r.top + (SW >= 900 ? 118 : 108);
+      var R = (26 + 88 * zoom) * (SW < 700 ? 0.6 : 1);
+      var alpha = vis * (0.16 + 0.62 * zoom);
+      focals.push({ x: fx, y: fy, a: alpha });
+      var pts = d.motif.map(function(p){ return [fx + p[0] * R, fy + p[1] * R * 0.72]; });
+      sctx.strokeStyle = threadCol; sctx.lineWidth = 1;
+      sctx.globalAlpha = alpha * 0.8;
+      sctx.beginPath();
+      pts.forEach(function(p, pi){ if (pi === 0) sctx.moveTo(p[0], p[1]); else sctx.lineTo(p[0], p[1]); });
+      sctx.stroke();
+      pts.forEach(function(p, pi){
+        var core = pi === 1;
+        sctx.globalAlpha = alpha;
+        sctx.fillStyle = core ? coreCol : sStar;
+        if (core && zoom > 0.6){ sctx.globalAlpha = alpha * 0.22; sctx.beginPath(); sctx.arc(p[0], p[1], 13 * zoom, 0, 6.2832); sctx.fill(); sctx.globalAlpha = alpha; }
+        sctx.beginPath(); sctx.arc(p[0], p[1], core ? 3.4 : 2.1, 0, 6.2832); sctx.fill();
+      });
+    });
+    if (focals.length > 1){
+      sctx.strokeStyle = threadCol; sctx.lineWidth = 1;
+      for (var f = 1; f < focals.length; f++){
+        sctx.globalAlpha = Math.min(focals[f - 1].a, focals[f].a) * 0.55;
+        sctx.beginPath(); sctx.moveTo(focals[f - 1].x, focals[f - 1].y); sctx.lineTo(focals[f].x, focals[f].y); sctx.stroke();
+      }
+    }
+    sctx.globalAlpha = 1;
+    // Fade the world in as the hero dive hands over to About.
+    if (mainEl){
+      var mt = mainEl.getBoundingClientRect().top;
+      sky.style.opacity = clamp((window.innerHeight * 0.8 - mt) / (window.innerHeight * 0.4), 0, 1).toFixed(2);
+    }
+  }
+
+  /* ---------- Scroll-scrubbed stage choreography ---------- */
+  function updateDive(d){
+    var seg = segPx();
+    var rect = d.el.getBoundingClientRect();
+    var rawSf = -rect.top / seg;
+    if (window.innerWidth <= 860){
+      // Ease the scrub on touch viewports: the stage camera trails the
+      // real scroll position slightly, so a fast thumb flick glides
+      // through the transition instead of blasting past the stage.
+      if (d.sfDisp === undefined) d.sfDisp = rawSf;
+      var dsf = rawSf - d.sfDisp;
+      d.sfDisp = Math.abs(dsf) < 0.0015 ? rawSf : d.sfDisp + dsf * 0.18;
+      d.sf = d.sfDisp;
+    } else {
+      d.sf = rawSf; d.sfDisp = rawSf;
+    }
+    var sf = d.sf;
+    var enter = smooth(clamp(sf / 0.3, 0, 1));
+    if (d.head){
+      d.head.style.opacity = (0.25 + 0.75 * enter).toFixed(3);
+      d.head.style.transform = 'translateY(' + ((1 - enter) * 16).toFixed(1) + 'px) scale(' + (0.94 + 0.06 * enter).toFixed(3) + ')';
+    }
+    d.stages.forEach(function(s, i){
+      var dd = sf - i;
+      var en = smooth(clamp((dd + 0.28) / 0.5, 0, 1));
+      var ex = i < d.stages.length - 1 ? smooth(clamp((dd - 0.86) / 0.22, 0, 1)) : 0;
+      var op = en * (1 - ex);
+      var sc = 0.8 + 0.2 * en + 0.14 * ex;
+      var ty = (1 - en) * 46 - ex * 34;
+      var blur = (1 - en) * 5 + ex * 4;
+      s.el.style.opacity = op.toFixed(3);
+      s.el.style.transform = 'translateY(' + ty.toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')';
+      s.el.style.filter = blur > 0.15 ? 'blur(' + blur.toFixed(1) + 'px)' : '';
+      var live = en > 0.97 && ex < 0.03;
+      s.el.style.pointerEvents = live ? 'auto' : 'none';
+      s.el.style.visibility = op <= 0.01 ? 'hidden' : 'visible';
+      if (op <= 0.01) s.el.setAttribute('aria-hidden', 'true'); else s.el.removeAttribute('aria-hidden');
+      s.el.style.zIndex = String(i + (dd > -0.25 && dd < 1.05 ? 10 : 0));
+      if (s.stagger){
+        s.stagger.forEach(function(c, k){ c.classList.toggle('on', dd > 0.34 + k * 0.07); });
+      }
+    });
+    var active = d.stages[clamp(Math.round(sf - 0.5), 0, d.stages.length - 1)];
+    if (active && d.lastLabel !== active.label){
+      d.lastLabel = active.label;
+      d.hudStage.textContent = active.label;
+    }
+    d.hudFill.style.width = (clamp(sf / d.stages.length, 0, 1) * 100).toFixed(1) + '%';
+  }
+
+  var rafId = null, mainSeen = false;
+  function frame(){
+    dives.forEach(updateDive);
+    drawWorld();
+    rafId = requestAnimationFrame(frame);
+  }
+  function start(){ if (rafId === null && mainSeen && !document.hidden) rafId = requestAnimationFrame(frame); }
+  function stop(){ if (rafId !== null){ cancelAnimationFrame(rafId); rafId = null; } }
+  dives.forEach(updateDive); drawWorld();
+  if ('IntersectionObserver' in window && mainEl){
+    new IntersectionObserver(function(entries){
+      mainSeen = entries[0].isIntersecting;
+      if (mainSeen) start(); else stop();
+    }, { threshold: 0 }).observe(mainEl);
+  } else { mainSeen = true; start(); }
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden) stop(); else start();
+  });
+  var rzT = null;
+  window.addEventListener('resize', function(){
+    skyResize();
+    clearTimeout(rzT);
+    rzT = setTimeout(layout, 120);
+    if (rafId === null){ dives.forEach(updateDive); drawWorld(); }
+  }, { passive: true });
+  if (window.matchMedia('(prefers-color-scheme: dark)').addEventListener){
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(){
+      skyPalette(); if (rafId === null) drawWorld();
+    });
+  }
 })();
 </script>
 </body>
