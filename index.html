@@ -58,7 +58,7 @@
 
   /* ---------- Constellation dive (pinned hero) ---------- */
   .dive-wrap{position:relative}
-  html.anim .dive-wrap{height:260vh}
+  html.anim .dive-wrap{height:330vh}
   .dive-sticky{position:relative;height:100vh;height:100dvh;height:100svh;overflow:hidden;background:var(--bg)}
   html.anim .dive-sticky{position:sticky;top:0}
   .dive-fallback{position:absolute;inset:0;background:
@@ -301,7 +301,7 @@
     .trial-tag{display:none}
     /* Longer dive on tablet / large phone: more scroll track per
        cluster so each one gets real dwell time at thumb-scroll speed */
-    html.anim .dive-wrap{height:620vh;height:620svh}
+    html.anim .dive-wrap{height:780vh;height:780svh}
     .dive-sticky{height:100vh;height:100dvh;height:100svh}
     .cluster-label{max-width:min(86vw,400px);padding:16px 18px;border-radius:16px;background:radial-gradient(120% 120% at 50% 50%, color-mix(in srgb, var(--bg) 92%, transparent) 55%, transparent 100%)}
     .factcard{min-width:0;width:100%}
@@ -313,9 +313,9 @@
     .links{order:3;width:100%;justify-content:space-between;flex-wrap:wrap}
     .links a{padding:9px 5px;font-size:12.5px;white-space:nowrap}
     .brand{font-size:12px}
-    /* Longest track on phones: ~2.7x the desktop 260vh, plus svh sizing so
+    /* Longest track on phones: ~2.7x the desktop 330vh, plus svh sizing so
        the mobile URL bar showing/hiding never clips the pinned hero */
-    html.anim .dive-wrap{height:700vh;height:700svh}
+    html.anim .dive-wrap{height:880vh;height:880svh}
     .dive-sticky{height:100vh;height:100dvh;height:100svh;max-height:100svh}
     .hero-copy{padding:130px 18px 104px}
     .hero-copy h1{margin:14px 0 6px}
@@ -732,9 +732,9 @@
      faster between clusters, so labels hold still long enough to read at
      natural thumb-scroll speed. Desktop returns the raw progress. */
   var DWELL = [
-    [0, 0], [0.044, 0.089], [0.184, 0.139], [0.239, 0.284], [0.379, 0.334],
-    [0.434, 0.479], [0.574, 0.529], [0.629, 0.674], [0.769, 0.724],
-    [0.86, 0.86], [1, 1]
+    [0, 0], [0.034, 0.089], [0.199, 0.139], [0.242, 0.284], [0.407, 0.334],
+    [0.450, 0.479], [0.615, 0.529], [0.658, 0.674], [0.823, 0.724],
+    [0.892, 0.86], [1, 1]
   ];
   function warpProgress(p){
     if (!isMobileView()) return p;
@@ -1008,7 +1008,7 @@
      read mid-zoom at thumb-scroll speed. */
   function segPx(){
     var w = window.innerWidth;
-    return (w <= 640 ? 4.4 : w <= 860 ? 3.6 : 1.6) * window.innerHeight;
+    return (w <= 640 ? 5.5 : w <= 860 ? 4.5 : 2.0) * window.innerHeight;
   }
 
   var SECTION_DEFS = [
@@ -1259,8 +1259,8 @@
     }
     d.stages.forEach(function(s, i){
       var dd = sf - i;
-      var en = smooth(clamp((dd + 0.28) / 0.5, 0, 1));
-      var ex = i < d.stages.length - 1 ? smooth(clamp((dd - 0.86) / 0.22, 0, 1)) : 0;
+      var en = smooth(clamp((dd + 0.28) / 0.42, 0, 1));
+      var ex = i < d.stages.length - 1 ? smooth(clamp((dd - 0.90) / 0.18, 0, 1)) : 0;
       var op = en * (1 - ex);
       var sc = 0.8 + 0.2 * en + 0.14 * ex;
       var ty = (1 - en) * 46 - ex * 34;
